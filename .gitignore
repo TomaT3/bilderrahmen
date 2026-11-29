@@ -9,3 +9,9 @@ spike*
 devices.yaml
 .env
 data/
+# Android-App: Build-Ergebnisse und lokale SDK-Pfade
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk
