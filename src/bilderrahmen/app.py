@@ -16,20 +16,22 @@ from fastapi import FastAPI, HTTPException, Request, Response
 
 from .config import Config, Device
 from .photos import PhotoSource
-from .render import preview_png, render
-from .schedule import sleep_seconds
+from .render import render
+from .schedule import refresh_seconds
 from .selection import StateStore, pick_for_day
 
 log = logging.getLogger("bilderrahmen")
 
-# Die Firmware im Ordner firmware/ schickt diese Header bei jedem Abruf mit
+# Die Android-App im Ordner android/ schickt diese Header bei jedem Abruf mit
 STATUS_HEADERS = {
-    "x-frame-battery-millivolts": "battery_mv",
     "x-frame-wifi-rssi": "rssi",
-    "x-frame-wakeup": "wakeup",
-    "x-frame-firmware-version": "firmware",
+    "x-frame-app-version": "app_version",
+    "x-frame-uptime-seconds": "uptime_s",
 }
-SLEEP_HEADER = "X-Sleep-Seconds"
+# Sekunden bis zum nächsten Tagesbild; die App fragt spätestens dann (und sonst stündlich) wieder an
+REFRESH_HEADER = "X-Refresh-Seconds"
+DISPLAY_ON_HEADER = "X-Display-On"
+DISPLAY_OFF_HEADER = "X-Display-Off"
 
 
 def _unauthorized() -> HTTPException:
@@ -85,11 +87,11 @@ def create_app(
             store.save()
         if item is None:
             raise HTTPException(status_code=404, detail="Album ist leer")
-        path = cache_dir / device.id / f"{day.isoformat()}_{item}.bin"
+        path = cache_dir / device.id / f"{day.isoformat()}_{item}.jpg"
         if not path.exists():
             raw = render(source.download(device.album, item), device.orientation)
             path.parent.mkdir(parents=True, exist_ok=True)
-            for old in path.parent.glob("*.bin"):
+            for old in path.parent.iterdir():
                 old.unlink()
             tmp = path.with_suffix(".tmp")
             tmp.write_bytes(raw)
@@ -97,10 +99,14 @@ def create_app(
             log.info(json.dumps({"event": "rendered", "device": device.id, "item": item, "day": day.isoformat()}))
         return f'"{day.isoformat()}-{item}"', path
 
-    @app.get("/frame/{device_id}/image.bin")
+    @app.get("/frame/{device_id}/image.jpg")
     def image(device_id: str, request: Request) -> Response:
         device = _check_auth(request, config, device_id)
-        headers = {SLEEP_HEADER: str(sleep_seconds(now(), device.wake, config.timezone))}
+        headers = {
+            REFRESH_HEADER: str(refresh_seconds(now(), device.wake, config.timezone)),
+            DISPLAY_ON_HEADER: device.display_on.strftime("%H:%M"),
+            DISPLAY_OFF_HEADER: device.display_off.strftime("%H:%M"),
+        }
         try:
             etag, path = daily_image(device)
         except HTTPException:
@@ -109,15 +115,15 @@ def create_app(
         except Exception:
             log.exception("Tagesbild für %s fehlgeschlagen", device.id)
             record_status(device, request, "error")
-            # Rahmen behält das alte Bild; die Firmware versucht es später erneut
-            raise HTTPException(status_code=503, detail="Bild nicht verfügbar")
+            # Rahmen behält das alte Bild; die App versucht es später erneut
+            raise HTTPException(status_code=503, detail="Bild nicht verfügbar", headers=headers)
         headers["ETag"] = etag
         headers["Cache-Control"] = "no-cache"
         if request.headers.get("if-none-match") == etag:
             record_status(device, request, "not_modified")
             return Response(status_code=304, headers=headers)
         record_status(device, request, "image")
-        return Response(content=path.read_bytes(), media_type="application/octet-stream", headers=headers)
+        return Response(content=path.read_bytes(), media_type="image/jpeg", headers=headers)
 
     def require_lan_port(request: Request) -> None:
         # Nur über den LAN-Port erreichbar; cloudflared zeigt ausschließlich auf den Rahmen-Port
@@ -125,15 +131,15 @@ def create_app(
         if status_port is None or not server or server[1] != status_port:
             raise HTTPException(status_code=404)
 
-    @app.get("/preview/{device_id}.png")
+    @app.get("/preview/{device_id}.jpg")
     def preview(device_id: str, request: Request) -> Response:
-        """Zeigt das heutige Bild so, wie es ungefähr auf dem Panel aussieht (zum Abstimmen der Farben)."""
+        """Zeigt das heutige Bild genau so, wie der Rahmen es bekommt."""
         require_lan_port(request)
         device = config.devices.get(device_id)
         if device is None:
             raise HTTPException(status_code=404)
         _, path = daily_image(device)
-        return Response(content=preview_png(path.read_bytes()), media_type="image/png")
+        return Response(content=path.read_bytes(), media_type="image/jpeg")
 
     @app.get("/status")
     def status(request: Request) -> dict:

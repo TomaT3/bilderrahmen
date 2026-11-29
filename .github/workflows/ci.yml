@@ -20,24 +20,24 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: pytest -q
 
-  firmware:
-    # Baut die Rahmen-Firmware mit den Platzhaltern aus secrets.example.h; geflasht wird lokal mit eigener secrets.h
+  android:
+    # Baut die Rahmen-App (Tests, Lint, Debug-APK); installiert wird lokal per ADB, siehe README
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android
     steps:
       - uses: actions/checkout@v5
-      - run: cp firmware/main/secrets.example.h firmware/main/secrets.h
-      - uses: espressif/esp-idf-ci-action@v1
+      - uses: actions/setup-java@v5
         with:
-          esp_idf_version: v5.5.2
-          target: esp32s3
-          path: firmware
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: firmware
-          path: |
-            firmware/build/bilderrahmen-firmware.bin
-            firmware/build/bootloader/bootloader.bin
-            firmware/build/partition_table/partition-table.bin
+          name: android-apk
+          path: android/app/build/outputs/apk/debug/*.apk
 
   image:
     # Nur bei einem Versions-Tag (v1.2.3) wird ein Image veröffentlicht; die Compose-Datei pinnt die Version

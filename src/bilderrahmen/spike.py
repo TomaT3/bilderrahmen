@@ -1,7 +1,7 @@
 """Prüft den Zugriff auf Synology Photos: `python -m bilderrahmen.spike "<Albumname>"`.
 
 Nutzt SYNO_URL, SYNO_USER, SYNO_PASSWORD (und optional SYNO_VERIFY_TLS=false). Listet das Album, lädt das erste
-Foto, rechnet es um und legt Original, Panelpuffer und Vorschau im aktuellen Ordner ab.
+Foto, rechnet es um und legt Original und das Bild für den Rahmen im aktuellen Ordner ab.
 """
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 from .photos import SynologyPhotos
-from .render import preview_png, render
+from .render import render
 
 
 def main() -> int:
@@ -27,11 +27,9 @@ def main() -> int:
         return 1
     original = photos.download(album, items[0])
     print(f"Foto {items[0]}: {len(original)} Bytes geladen")
-    raw = render(original)
     Path("spike_original.bin").write_bytes(original)
-    Path("spike_panel.bin").write_bytes(raw)
-    Path("spike_preview.png").write_bytes(preview_png(raw))
-    print("Geschrieben: spike_original.bin, spike_panel.bin, spike_preview.png")
+    Path("spike_frame.jpg").write_bytes(render(original))
+    print("Geschrieben: spike_original.bin, spike_frame.jpg (so sieht es der Rahmen)")
     return 0
 
 

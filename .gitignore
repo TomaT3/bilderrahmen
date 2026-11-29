@@ -9,10 +9,9 @@ spike*
 devices.yaml
 .env
 data/
-# Firmware: Zugangsdaten und Build-Ergebnisse
-firmware/main/secrets.h
-firmware/build/
-firmware/sdkconfig
-firmware/sdkconfig.old
-firmware/managed_components/
-firmware/dependencies.lock
+# Android-App: Build-Ergebnisse und lokale SDK-Pfade
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+*.apk

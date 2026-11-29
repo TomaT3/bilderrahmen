@@ -1,1 +1,1 @@
-"""Tagesbild-Dienst für E-Ink-Bilderrahmen."""
+"""Tagesbild-Dienst für digitale Bilderrahmen."""

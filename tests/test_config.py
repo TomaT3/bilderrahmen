@@ -42,3 +42,19 @@ def test_invalid_id_rejected(tmp_path):
 def test_orientation_defaults_to_landscape(tmp_path):
     cfg = load_config(write(tmp_path, "devices:\n  - id: oma\n    album: a\n"), {"FRAME_PASSWORD_OMA": "x" * 20})
     assert cfg.devices["oma"].orientation == "landscape"
+
+
+def test_display_times_default_and_override(tmp_path):
+    env = {"FRAME_PASSWORD_OMA": "x" * 20}
+    dev = load_config(write(tmp_path, "devices:\n  - id: oma\n    album: a\n"), env).devices["oma"]
+    assert (dev.display_on, dev.display_off) == (time(7, 0), time(22, 0))
+    text = 'devices:\n  - id: oma\n    album: a\n    display_on: "06:30"\n    display_off: "21:15"\n'
+    dev = load_config(write(tmp_path, text), env).devices["oma"]
+    assert (dev.display_on, dev.display_off) == (time(6, 30), time(21, 15))
+
+
+@pytest.mark.parametrize("value", ["25:00", "7", "07:60", "abends"])
+def test_invalid_time_rejected(tmp_path, value):
+    text = f'devices:\n  - id: oma\n    album: a\n    display_off: "{value}"\n'
+    with pytest.raises(ValueError, match="display_off"):
+        load_config(write(tmp_path, text), {"FRAME_PASSWORD_OMA": "x" * 20})
