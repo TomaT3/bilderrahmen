@@ -15,3 +15,5 @@ android/build/
 android/app/build/
 android/local.properties
 *.apk
+# Reste der früheren ESP32-Firmware nie wieder einchecken
+firmware/
