@@ -53,7 +53,9 @@ class SynologyPhotos:
                 "method": "login",
                 "account": self._user,
                 "passwd": self._password,
-                "session": "bilderrahmen",
+                # "webui" wie die Photos-Weboberfläche: Andere Sitzungsnamen verlangen DSM-Rechte (Fehler 402),
+                # die der Photos-Benutzer absichtlich nicht hat
+                "session": "webui",
                 "format": "sid",
             },
         )

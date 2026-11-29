@@ -21,6 +21,10 @@ class FakeNas:
         if api == "SYNO.API.Auth":
             if q["passwd"] != "pw":
                 return httpx.Response(200, json={"success": False, "error": {"code": 400}})
+            # Wie am echten NAS (DSM 7): Ein Benutzer, der nur Synology Photos darf, bekommt für jede
+            # andere Sitzung als "webui" den Fehler 402 (keine Berechtigung)
+            if q.get("session") != "webui":
+                return httpx.Response(200, json={"success": False, "error": {"code": 402}})
             self.logins += 1
             self.valid_sid = f"sid{self.logins}"
             return httpx.Response(200, json={"success": True, "data": {"sid": self.valid_sid}})
