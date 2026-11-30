@@ -13,6 +13,8 @@ import yaml
 
 _ID_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,31}$")
 _TIME_RE = re.compile(r"^([01]?\d|2[0-3]):([0-5]\d)$")
+# landscape = quer (nativ); portrait / portrait-flipped = hochkant auf der einen bzw. anderen Schmalseite
+ORIENTATIONS = ("landscape", "portrait", "portrait-flipped")
 
 
 @dataclass(frozen=True)
@@ -20,7 +22,7 @@ class Device:
     id: str
     album: str
     password: str
-    orientation: str = "landscape"  # landscape = Rahmen steht/hängt quer (nativ), portrait = hochkant
+    orientation: str = "landscape"  # siehe ORIENTATIONS
     wake: time = time(6, 0)  # ab dieser Uhrzeit gibt es das neue Tagesbild
     # Display an von display_on bis display_off (Ortszeit); gleiche Uhrzeiten = immer an
     display_on: time = time(7, 0)
@@ -55,8 +57,8 @@ def load_config(path: Path, env: Mapping[str, str] | None = None) -> Config:
         if dev_id in devices:
             raise ValueError(f"Geräte-ID {dev_id!r} doppelt")
         orientation = item.get("orientation", "landscape")
-        if orientation not in ("portrait", "landscape"):
-            raise ValueError(f"{dev_id}: orientation muss portrait oder landscape sein")
+        if orientation not in ORIENTATIONS:
+            raise ValueError(f"{dev_id}: orientation muss eines von {', '.join(ORIENTATIONS)} sein")
         env_name = password_env_name(dev_id)
         password = env.get(env_name, "")
         if len(password) < 16:

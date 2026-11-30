@@ -5,7 +5,8 @@ timezone: Europe/Berlin
 devices:
   - id: oma-opa                 # a-z, 0-9, "-"; erscheint in der URL
     album: Rahmen Oma+Opa       # Albumname in Synology Photos (eigenes oder mit dem Benutzer geteiltes Album)
-    orientation: landscape      # landscape (Standard) = Rahmen steht quer, portrait = hochkant
+    orientation: landscape      # landscape (Standard) = quer; hochkant: portrait, steht das Bild dann
+                                # auf dem Kopf: portrait-flipped
     wake: "06:00"               # Uhrzeit (Europe/Berlin), ab der es das neue Tagesbild gibt
     display_on: "07:00"         # Display an (Standard 07:00) …
     display_off: "22:00"        # … und aus (Standard 22:00); gleiche Zeiten = immer an
