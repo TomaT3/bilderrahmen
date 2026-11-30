@@ -64,6 +64,13 @@ def test_portrait_device_rotates_portrait_photo():
     assert light(img.getpixel((PANEL_W - 10, PANEL_H // 2)))
 
 
+def test_portrait_flipped_device_rotates_the_other_way():
+    # Rahmen steht auf der anderen Schmalseite: 90° im Uhrzeigersinn, Schwarz (oben im Foto) liegt rechts
+    img = decode(render(photo(1000, 1600, marker=True), "portrait-flipped"))
+    assert dark(img.getpixel((PANEL_W - 10, PANEL_H // 2)))
+    assert light(img.getpixel((10, PANEL_H // 2)))
+
+
 def test_exif_rotation_applied():
     # Pixel liegen hochkant (oben schwarz), EXIF 6 = 90° im Uhrzeigersinn drehen -> schwarz rechts
     img = decode(render(photo(1000, 1600, marker=True, exif_orientation=6)))

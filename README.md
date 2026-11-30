@@ -36,7 +36,7 @@ App auf dem CF106F im WLAN der Großeltern (android/)
     Hintergrund aus demselben Foto;
   - HEIC-Fotos vom iPhone gehen auch.
 - **Ausgabe:** `image.jpg` in 1280×800, immer im nativen Querformat. Hängt der Rahmen hochkant
-  (`orientation: portrait`), ist das Bild schon gedreht; die App zeigt es unverändert.
+  (`orientation: portrait` oder `portrait-flipped`), ist das Bild schon gedreht; die App zeigt es unverändert.
 - **Header an die App:**
   - `X-Refresh-Seconds`: Sekunden bis zum nächsten Tagesbild. Die App fragt dann wieder, sonst stündlich.
   - `X-Display-On`, `X-Display-Off`: wann das Display an ist (Standard 07:00–22:00). Kommen bei jeder Antwort mit,
@@ -125,7 +125,8 @@ Am PC: [Android Platform-Tools](https://developer.android.com/tools/releases/pla
 5. **USB-Debugging wieder aus**, bevor der Rahmen zu den Großeltern geht.
 
 Log der App: `adb logcat -s bilderrahmen`. Steht das Bild auf dem Kopf, den Rahmen um 180° drehen. Hängt er hochkant,
-in `devices.yaml` `orientation: portrait` setzen.
+in `devices.yaml` `orientation: portrait` setzen (steht es dann auf dem Kopf: `portrait-flipped`) und den Container
+neu starten; der Rahmen bekommt das gedrehte Bild beim nächsten Abruf (spätestens nach einer Stunde, sofort nach Neustart des Rahmens).
 
 ## Sicherheit
 - Der Rahmen-Port verlangt Basic Auth pro Gerät; die Prüfung läuft in konstanter Zeit. `/status` und `/preview` antworten

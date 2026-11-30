@@ -44,6 +44,18 @@ def test_orientation_defaults_to_landscape(tmp_path):
     assert cfg.devices["oma"].orientation == "landscape"
 
 
+@pytest.mark.parametrize("value", ["landscape", "portrait", "portrait-flipped"])
+def test_orientation_values_accepted(tmp_path, value):
+    text = f"devices:\n  - id: oma\n    album: a\n    orientation: {value}\n"
+    assert load_config(write(tmp_path, text), {"FRAME_PASSWORD_OMA": "x" * 20}).devices["oma"].orientation == value
+
+
+def test_invalid_orientation_rejected(tmp_path):
+    text = "devices:\n  - id: oma\n    album: a\n    orientation: hochkant\n"
+    with pytest.raises(ValueError, match="orientation"):
+        load_config(write(tmp_path, text), {"FRAME_PASSWORD_OMA": "x" * 20})
+
+
 def test_display_times_default_and_override(tmp_path):
     env = {"FRAME_PASSWORD_OMA": "x" * 20}
     dev = load_config(write(tmp_path, "devices:\n  - id: oma\n    album: a\n"), env).devices["oma"]

@@ -39,9 +39,11 @@ def render(photo: bytes, orientation: str = "landscape") -> bytes:
     """Foto (JPEG/PNG/HEIC …) -> JPEG in 1280x800 für den Rahmen."""
     img = Image.open(io.BytesIO(photo))
     img = ImageOps.exif_transpose(img).convert("RGB")
-    if orientation == "portrait":
-        # Rahmen hängt hochkant: im Hochformat zuschneiden, dann in die native Querlage drehen
-        img = _fit(img, (PANEL_H, PANEL_W)).transpose(Image.Transpose.ROTATE_90)
+    if orientation in ("portrait", "portrait-flipped"):
+        # Rahmen steht hochkant: im Hochformat zuschneiden, dann in die native Querlage drehen
+        # (portrait: 90° gegen den Uhrzeigersinn, portrait-flipped: andere Schmalseite, 90° im Uhrzeigersinn)
+        turn = Image.Transpose.ROTATE_90 if orientation == "portrait" else Image.Transpose.ROTATE_270
+        img = _fit(img, (PANEL_H, PANEL_W)).transpose(turn)
     else:
         img = _fit(img, (PANEL_W, PANEL_H))
     out = io.BytesIO()

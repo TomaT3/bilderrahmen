@@ -100,6 +100,24 @@ def test_next_day_new_image(env):
     assert resp.headers["ETag"].split("-")[-1] != first.split("-")[-1]
 
 
+def test_orientation_change_rerenders_and_changes_etag(tmp_path):
+    # Wird orientation in devices.yaml geändert und der Dienst neu gestartet, muss der Rahmen noch am selben Tag das
+    # neu gedrehte Bild bekommen, statt per 304 das alte zu behalten
+    photos = FakePhotos(["1"])
+    clock = Clock()
+
+    def client(orientation):
+        device = Device(id="oma", album="Rahmen Oma", password=PW, orientation=orientation)
+        return TestClient(create_app(Config(devices={"oma": device}), photos, tmp_path, now=clock))
+
+    first = client("landscape").get(URL, headers=auth())
+    resp = client("portrait").get(URL, headers={**auth(), "If-None-Match": first.headers["ETag"]})
+    assert resp.status_code == 200
+    assert resp.headers["ETag"] != first.headers["ETag"]
+    assert resp.content != first.content
+    assert photos.downloads == 2
+
+
 def test_empty_album_is_404(env):
     client, photos, _ = env
     photos.items = []

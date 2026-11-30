@@ -87,7 +87,8 @@ def create_app(
             store.save()
         if item is None:
             raise HTTPException(status_code=404, detail="Album ist leer")
-        path = cache_dir / device.id / f"{day.isoformat()}_{item}.jpg"
+        # Ausrichtung im Namen und im ETag: Nach einer Änderung in devices.yaml und Neustart gilt sie sofort
+        path = cache_dir / device.id / f"{day.isoformat()}_{device.orientation}_{item}.jpg"
         if not path.exists():
             raw = render(source.download(device.album, item), device.orientation)
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -97,7 +98,7 @@ def create_app(
             tmp.write_bytes(raw)
             tmp.replace(path)
             log.info(json.dumps({"event": "rendered", "device": device.id, "item": item, "day": day.isoformat()}))
-        return f'"{day.isoformat()}-{item}"', path
+        return f'"{day.isoformat()}-{device.orientation}-{item}"', path
 
     @app.get("/frame/{device_id}/image.jpg")
     def image(device_id: str, request: Request) -> Response:
