@@ -125,7 +125,8 @@ Am PC: [Android Platform-Tools](https://developer.android.com/tools/releases/pla
 5. **USB-Debugging wieder aus**, bevor der Rahmen zu den Großeltern geht.
 
 Log der App: `adb logcat -s bilderrahmen`. Steht das Bild auf dem Kopf, den Rahmen um 180° drehen. Hängt er hochkant,
-in `devices.yaml` `orientation: portrait` setzen.
+in `devices.yaml` `orientation: portrait` setzen und den Container neu starten; der Rahmen bekommt das gedrehte Bild
+beim nächsten Abruf (spätestens nach einer Stunde, sofort nach Neustart des Rahmens).
 
 ## Sicherheit
 - Der Rahmen-Port verlangt Basic Auth pro Gerät; die Prüfung läuft in konstanter Zeit. `/status` und `/preview` antworten
