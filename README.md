@@ -122,7 +122,9 @@ Am PC: [Android Platform-Tools](https://developer.android.com/tools/releases/pla
    ```
    Nach dem Neustart muss die App direkt erscheinen. Prüfen: `adb shell ps | grep -E "adups|cloudhearing|qiuguo|dtinfo"`
    gibt nichts aus.
-5. **USB-Debugging wieder aus**, bevor der Rahmen zu den Großeltern geht.
+5. **USB-Debugging (optional) ausschalten**, bevor der Rahmen zu den Großeltern geht. Bleibt es an, kann man den Rahmen
+   später per Kabel warten (App-Update, Log, Bootanimation). ADB lauscht nur per USB, nicht im WLAN; wer es nutzen will,
+   braucht den Rahmen in der Hand.
 
 Log der App: `adb logcat -s bilderrahmen`. Steht das Bild auf dem Kopf, den Rahmen um 180° drehen. Hängt er hochkant,
 in `devices.yaml` `orientation: portrait` setzen (steht es dann auf dem Kopf: `portrait-flipped`) und den Container
