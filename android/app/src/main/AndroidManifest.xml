@@ -11,10 +11,13 @@
         android:label="Bilderrahmen"
         android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen">
 
-        <!-- Einziger Home-Screen des Rahmens: startet nach jedem Einschalten und mit der Home-Taste -->
+        <!-- Einziger Home-Screen des Rahmens: startet nach jedem Einschalten und mit der Home-Taste.
+             Ohne GPU: Direkt nach dem Booten scheitert die Textur des Fotos sonst mit "GL error: Out of memory!"
+             und das Display bleibt schwarz, bis ein neues Bild kommt. -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:hardwareAccelerated="false"
             android:launchMode="singleTask"
             android:screenOrientation="landscape"
             android:configChanges="orientation|screenSize|keyboard|keyboardHidden|navigation">
