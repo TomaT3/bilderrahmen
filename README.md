@@ -128,6 +128,17 @@ Log der App: `adb logcat -s bilderrahmen`. Steht das Bild auf dem Kopf, den Rahm
 in `devices.yaml` `orientation: portrait` setzen (steht es dann auf dem Kopf: `portrait-flipped`) und den Container
 neu starten; der Rahmen bekommt das gedrehte Bild beim nächsten Abruf (spätestens nach einer Stunde, sofort nach Neustart des Rahmens).
 
+### Startlogo bei hochkant stehendem Rahmen
+Das Logo beim Booten ist die Android-Bootanimation (`/system/media/bootanimation.zip`, gemacht fürs Querformat).
+`android/bootanimation.py` dreht sie in dieselbe Richtung wie `orientation` in `devices.yaml`:
+```sh
+adb pull /system/media/bootanimation.zip original.zip
+python android/bootanimation.py original.zip bootanimation.zip portrait-flipped
+adb push bootanimation.zip /data/local/tmp/
+adb shell 'su -c "mount -o remount,rw /system && cp -p /system/media/bootanimation.zip /system/media/bootanimation.zip.bak && cp /data/local/tmp/bootanimation.zip /system/media/ && chmod 644 /system/media/bootanimation.zip && mount -o remount,ro /system"'
+```
+Zurück zum Original: `bootanimation.zip.bak` wieder nach `bootanimation.zip` kopieren.
+
 ## Sicherheit
 - Der Rahmen-Port verlangt Basic Auth pro Gerät; die Prüfung läuft in konstanter Zeit. `/status` und `/preview` antworten
   nur auf dem Status-Port.
