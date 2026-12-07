@@ -92,8 +92,10 @@ def create_app(
         if not path.exists():
             raw = render(source.download(device.album, item), device.orientation)
             path.parent.mkdir(parents=True, exist_ok=True)
+            # Nur eigene Dateien löschen: DSM legt hier von sich aus den Ordner "@eaDir" an
             for old in path.parent.iterdir():
-                old.unlink()
+                if old.is_file() and old.suffix in {".jpg", ".tmp"}:
+                    old.unlink()
             tmp = path.with_suffix(".tmp")
             tmp.write_bytes(raw)
             tmp.replace(path)
