@@ -11,6 +11,8 @@ from typing import Any, Protocol
 import httpx
 
 log = logging.getLogger(__name__)
+# httpx loggt auf INFO jede URL, und darin stehen Passwort, Session-ID und Album-Passphrase
+logging.getLogger("httpx").setLevel(logging.WARNING)
 
 # Fehlercodes, bei denen die Session abgelaufen oder ungültig ist
 _SESSION_ERRORS = {106, 107, 119}

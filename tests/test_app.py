@@ -100,6 +100,19 @@ def test_next_day_new_image(env):
     assert resp.headers["ETag"].split("-")[-1] != first.split("-")[-1]
 
 
+def test_synology_metadata_folder_in_cache_does_not_block_new_image(env, tmp_path):
+    # DSM legt in Ordnern mit Bildern von sich aus "@eaDir" an
+    client, _, clock = env
+    client.get(URL, headers=auth())
+    cache = tmp_path / "cache" / "oma"
+    (cache / "@eaDir").mkdir()
+    clock.value = datetime(2026, 11, 23, 5, 0, tzinfo=timezone.utc)
+    assert client.get(URL, headers=auth()).status_code == 200
+    assert (cache / "@eaDir").is_dir()
+    # Das Bild von gestern ist trotzdem aufgeräumt
+    assert [p.name[:10] for p in cache.glob("*.jpg")] == ["2026-11-23"]
+
+
 def test_orientation_change_rerenders_and_changes_etag(tmp_path):
     # Wird orientation in devices.yaml geändert und der Dienst neu gestartet, muss der Rahmen noch am selben Tag das
     # neu gedrehte Bild bekommen, statt per 304 das alte zu behalten

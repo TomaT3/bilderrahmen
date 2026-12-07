@@ -1,4 +1,5 @@
 import json
+import logging
 
 import httpx
 import pytest
@@ -82,6 +83,16 @@ def test_relogin_after_session_expired():
     nas.valid_sid = "abgelaufen"
     assert photos.list_items("Rahmen Oma") == ["11", "13"]
     assert nas.logins == 2
+
+
+def test_no_credentials_in_log(caplog):
+    # httpx loggt auf INFO jede URL; darin stehen Passwort, Session-ID und Album-Passphrase
+    caplog.set_level(logging.INFO)
+    photos = client(FakeNas())
+    photos.list_items("Rahmen Oma")
+    photos.download("Rahmen Oma", "11")
+    for secret in ("passwd=", "_sid=", "passphrase="):
+        assert secret not in caplog.text
 
 
 def test_wrong_password_raises():
